@@ -1,11 +1,19 @@
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+[![](https://img.shields.io/badge/License-MIT-4D6BFE?style=flat-square)](LICENSE)
+[![](https://img.shields.io/badge/Play_Online-GitHub_Pages-3dff86?style=flat-square&logo=github&logoColor=white)](https://daicc-aurora.github.io/flight-sim-1982/)
+
 # Flight Simulator 1.0 — 1982 复刻
 
 对 1982 年 11 月由 Microsoft 发行、Bruce Artwick（subLOGIC）开发的初代
 **Microsoft Flight Simulator 1.0**（IBM PC 版）的浏览器复刻：640×400 单色
-线框世界、芝加哥地区三机场与完整地景、Cessna 182、八表盘座舱、纯键盘飞行。
+线框世界、芝加哥地区三机场与完整地景、Cessna 182、八表盘座舱、键盘 / 触屏飞行。
 零依赖，一个 Node 静态服务器 + 原生 ES Module + Canvas 2D。
 
 ## 运行
+
+**在线试玩（GitHub Pages）**：<https://daicc-aurora.github.io/flight-sim-1982/>
+
+本地运行：
 
 ```bash
 cd flight-sim-1982
@@ -14,6 +22,10 @@ node server.mjs        # 或 npm start
 ```
 
 测试（飞行模型 + 场景回归）：`npm test`
+
+手机 / 平板：用浏览器直接打开即可。检测到触屏会自动显示左右两侧的触控
+操纵面板（桌面浏览器可用 `?touch=1` 预览，`?touch=0` 强制关闭），推荐横屏。
+页面是纯静态的，也可以直接部署到 GitHub Pages。
 
 ## 1982 原作对照
 
@@ -38,6 +50,24 @@ node server.mjs        # 或 npm start
 | B | 机轮刹车（按住） | | N | 白天 → 黄昏 → 夜间 |
 | 空格 | 停机刹车 | | T / G | 配平上 / 下 |
 | X | 声音开关 | | | |
+
+## 触屏操作（手机 / 平板）
+
+触屏设备自动启用触控布局：中间是 CRT 画面，左右两侧是操纵面板
+（横屏：左 | 画面 | 右；竖屏：画面在上，左右面板并排在下方）。
+支持多点触控，可同时操纵摇杆、油门和刹车。
+
+| 位置 | 控件 | 功能 |
+| --- | --- | --- |
+| 左侧 | 摇杆 | 左右 = 副翼 / 坡度，向上推杆、向下拉杆（与 ↑↓←→ 一致） |
+| 左侧 | ◄ RUD / RUD ► | 方向舵（按住） |
+| 左侧 | HELP / SOUND / MONO / DAY | 帮助、声音开关、皮肤循环、昼夜循环 |
+| 右侧 | THR 滑杆 | 油门（垂直拖动，与 W/S 实时同步） |
+| 右侧 | MAP / PAUSE / RESET | 地图、暂停 / 继续、重置到 36 号跑道 |
+| 右侧 | PARK / TRIM ▲▼ | 停机刹车开关、配平（按住） |
+| 右侧 | FLAPS / BRAKE | 襟翼循环、机轮刹车（按住） |
+
+触屏模式下轻点画面或任意面板按钮即可开始；坠机后点 RESET 重新起飞。
 
 ## 声音
 
@@ -91,15 +121,16 @@ Web Audio API 实时合成，无任何音频文件（呼应原作由 PC 蜂鸣�
 
 ```
 flight-sim-1982/
-├── index.html          640×400 CRT 舞台（扫描线 + 暗角）
-├── style.css
+├── index.html          640×400 CRT 舞台（扫描线 + 暗角）+ 触控面板 DOM
+├── style.css           桌面居中布局 + 触屏左右分栏 / 竖屏上下布局
 ├── server.mjs          零依赖静态服务器（含 /save 截图端点）
 ├── src/
 │   ├── world.js        芝加哥地景：三机场/任意朝向跑道标线/灯光/楼群/河流/道路/体育场/湖岸/星空
 │   ├── physics.js      Cessna 182 飞行模型（升力/阻力/失速/地面滑跑/风）
 │   ├── renderer.js     线框渲染器（近裁剪、地面半平面、画家排序）
 │   ├── panel.js        八表盘矢量仪表 + 系统条
-│   ├── input.js        键盘映射（渐变控制量）
+│   ├── input.js        键盘映射 + 触屏输入接口（摇杆 / 油门 / 按键）
+│   ├── touch.js        触控面板：摇杆、油门滑杆、按钮绑定与状态同步
 │   ├── audio.js        Web Audio 合成音效（引擎/风/滑跑/失速/落地/坠机）
 │   ├── theme.js        三套 CRT 皮肤 × 昼/昏/夜
 │   ├── ui.js           文本/线条工具
@@ -125,7 +156,3 @@ Flight Simulator 名称与商标归 Microsoft 所有。
 [Wikipedia: Microsoft Flight Simulator (1982)](https://en.wikipedia.org/wiki/Microsoft_Flight_Simulator_(1982_video_game))。
 
 License: MIT（见 [LICENSE](LICENSE)）。
-
----
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness) [![](https://img.shields.io/badge/License-MIT-4D6BFE?style=flat-square)](LICENSE)
