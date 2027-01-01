@@ -2,23 +2,66 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Flight Simulator 1.0 — 1982 Replica</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M2 11 L8 4 L14 11 M5 11 L8 7 L11 11' stroke='%233dff86' fill='none'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <main class="stage">
-    <div class="crt">
-      <canvas id="screen" width="640" height="400" aria-label="Flight Simulator 1982 replica"></canvas>
-      <div class="scanlines" aria-hidden="true"></div>
-      <div class="vignette" aria-hidden="true"></div>
-    </div>
-    <p class="hint">
-      ↑↓ 俯仰 · ←→ 坡度 · A/D 方向舵 · W/S 油门 · F 襟翼 · B 刹车 · 空格 停机刹车 ·
-      P 暂停 · R 重置 · M 地图 · H 帮助 · 1/2/3 皮肤 · N 昼夜 · X 声音
-    </p>
-  </main>
+  <div class="app">
+    <aside class="pad pad-left" aria-label="Flight controls">
+      <div class="stick" id="stick" aria-label="Pitch and roll stick">
+        <div class="stick-ring" aria-hidden="true"></div>
+        <div class="stick-knob" id="stickKnob" aria-hidden="true"></div>
+      </div>
+      <div class="pad-row rudder">
+        <button type="button" class="tbtn" data-hold="a" aria-label="Rudder left">◄ RUD</button>
+        <button type="button" class="tbtn" data-hold="d" aria-label="Rudder right">RUD ►</button>
+      </div>
+      <div class="pad-row aux">
+        <button type="button" class="tbtn mini" data-action="help" id="btnHelp">HELP</button>
+        <button type="button" class="tbtn mini" data-action="mute" id="btnMute">SOUND</button>
+        <button type="button" class="tbtn mini" data-action="skin-next" id="btnSkin">MONO</button>
+        <button type="button" class="tbtn mini" data-action="tod" id="btnTod">DAY</button>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="crt">
+        <canvas id="screen" width="640" height="400" aria-label="Flight Simulator 1982 replica"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="vignette" aria-hidden="true"></div>
+      </div>
+      <p class="hint">
+        ↑↓ 俯仰 · ←→ 坡度 · A/D 方向舵 · W/S 油门 · F 襟翼 · B 刹车 · 空格 停机刹车 ·
+        P 暂停 · R 重置 · M 地图 · H 帮助 · 1/2/3 皮肤 · N 昼夜 · X 声音
+      </p>
+    </main>
+
+    <aside class="pad pad-right" aria-label="Engine and systems">
+      <div class="throttle">
+        <div class="thr-head"><span>THR</span><span id="thrPct">0%</span></div>
+        <div class="thr-track" id="thrTrack" aria-label="Throttle slider">
+          <div class="thr-fill" aria-hidden="true"></div>
+          <div class="thr-knob" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="btn-grid">
+        <button type="button" class="tbtn" data-action="map" id="btnMap">MAP</button>
+        <button type="button" class="tbtn" data-action="pause" id="btnPause">PAUSE</button>
+        <button type="button" class="tbtn" data-action="parkbrake" id="btnPark">PARK</button>
+        <button type="button" class="tbtn" data-action="reset">RESET</button>
+        <button type="button" class="tbtn" data-hold="t">TRIM ▲</button>
+        <button type="button" class="tbtn" data-hold="g">TRIM ▼</button>
+        <button type="button" class="tbtn" data-action="flaps" id="btnFlaps">FLAPS 0°</button>
+        <button type="button" class="tbtn" data-hold="b">BRAKE</button>
+      </div>
+    </aside>
+  </div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

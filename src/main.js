@@ -7,6 +7,7 @@ import { FlightModel } from './physics.js';
 import { Renderer, VIEW_W, VIEW_H } from './renderer.js';
 import { drawPanel, PANEL_Y } from './panel.js';
 import { Input } from './input.js';
+import { initTouch } from './touch.js';
 import { AudioSystem } from './audio.js';
 import { paletteFor, SKIN_ORDER, SKIN_LABELS, rgba } from './theme.js';
 import { text, line, rect, fillRect, blink, corners, formatClock } from './ui.js';
@@ -19,6 +20,7 @@ const world = new World();
 const model = new FlightModel(world);
 const renderer = new Renderer(canvas);
 const input = new Input();
+const touchUI = initTouch(input);
 const audio = new AudioSystem();
 
 const state = {
@@ -32,13 +34,22 @@ const state = {
   muted: false,
 };
 
-window.__sim = { model, world, state, input, audio };
+window.__sim = { model, world, state, input, audio, touchUI };
 
-canvas.addEventListener('click', () => {
-  if (state.mode === 'boot') dismissBoot();
+const touchMode = () => document.body.classList.contains('touch');
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (state.mode === 'boot') {
+    e.preventDefault();
+    dismissBoot();
+  }
 });
 
+// Create/resume the AudioContext inside a real user gesture (needed by iOS).
+window.addEventListener('pointerdown', () => audio.start(), { passive: true });
+
 function dismissBoot() {
+  if (state.mode !== 'boot') return;
   state.mode = 'fly';
   input.anyKeyPressed = false;
   input.drainActions();
@@ -90,6 +101,12 @@ function handleActions() {
       case 'skin-mono': state.skin = 'mono'; break;
       case 'skin-green': state.skin = 'green'; break;
       case 'skin-color': state.skin = 'color'; break;
+      case 'skin-next': {
+        const i = SKIN_ORDER.indexOf(state.skin);
+        state.skin = SKIN_ORDER[(i + 1) % SKIN_ORDER.length];
+        toast(`SKIN: ${SKIN_LABELS[state.skin]}`, 'ok');
+        break;
+      }
       case 'tod': {
         const order = ['day', 'dusk', 'night'];
         state.tod = order[(order.indexOf(state.tod) + 1) % 3];
@@ -330,7 +347,13 @@ function drawHelp(pal) {
     text(ctx, k, x, y, { size: 9, color: pal.accent, weight: 700 });
     text(ctx, v, x + 62, y, { size: 8, color: pal.panel });
   });
-  text(ctx, 'TAKEOFF: FULL THROTTLE (W), PULL UP (↓) AT ~70 KT', 320, y0 + h - 12, { size: 8, color: pal.panelDim, align: 'center' });
+  text(
+    ctx,
+    touchMode()
+      ? 'TAKEOFF: THROTTLE UP, PULL STICK DOWN AT ~70 KT'
+      : 'TAKEOFF: FULL THROTTLE (W), PULL UP (↓) AT ~70 KT',
+    320, y0 + h - 12, { size: 8, color: pal.panelDim, align: 'center' },
+  );
 }
 
 function drawBoot(pal, now) {
@@ -341,11 +364,17 @@ function drawBoot(pal, now) {
   line(ctx, 150, 148, 490, 148, pal.panelDim, 1);
   text(ctx, 'VERSION 1.0 · 1982 REPLICA', 320, 168, { size: 11, color: pal.panel, align: 'center', spacing: 2 });
   text(ctx, 'CESSNA 182 · MEIGS FIELD · CHICAGO', 320, 196, { size: 11, color: pal.panelDim, align: 'center', spacing: 1 });
-  text(ctx, '8 INSTRUMENTS · WIREFRAME SCENERY · KEYBOARD FLIGHT', 320, 216, { size: 9, color: pal.panelDim, align: 'center' });
+  text(ctx, '8 INSTRUMENTS · WIREFRAME SCENERY · KEYBOARD & TOUCH FLIGHT', 320, 216, { size: 9, color: pal.panelDim, align: 'center' });
   if (blink(t, 1.2)) {
-    text(ctx, 'PRESS ANY KEY TO FLY', 320, 268, { size: 13, color: pal.accent, align: 'center', weight: 700, spacing: 2 });
+    text(ctx, touchMode() ? 'TAP TO FLY' : 'PRESS ANY KEY TO FLY', 320, 268, { size: 13, color: pal.accent, align: 'center', weight: 700, spacing: 2 });
   }
-  text(ctx, '↑↓ ELEVATOR · ←→ AILERONS · A/D RUDDER · W/S THROTTLE · X SOUND · H HELP', 320, 306, { size: 9, color: pal.panelDim, align: 'center' });
+  text(
+    ctx,
+    touchMode()
+      ? 'LEFT: STICK PITCH/ROLL · RUDDER · RIGHT: THROTTLE · FLAPS · BRAKE · MAP'
+      : '↑↓ ELEVATOR · ←→ AILERONS · A/D RUDDER · W/S THROTTLE · X SOUND · H HELP',
+    320, 306, { size: 9, color: pal.panelDim, align: 'center' },
+  );
   text(ctx, 'A TRIBUTE TO BRUCE ARTWICK / subLOGIC — NOT AFFILIATED WITH MICROSOFT', 320, 380, { size: 7.5, color: pal.panelDim, align: 'center' });
 }
 
@@ -362,7 +391,7 @@ function drawCrash(pal, now) {
   text(ctx, tel.crashReason.toUpperCase(), 320, y0 + 50, { size: 10, color: pal.panel, align: 'center' });
   text(ctx, `TIME ${formatClock(tel.time / 60)} · DIST ${tel.distanceNm.toFixed(1)} NM · MAX ALT ${Math.round(tel.maxAltFt)} FT`, 320, y0 + 72, { size: 9, color: pal.panelDim, align: 'center' });
   if (blink(now / 1000, 1.4)) {
-    text(ctx, 'PRESS R TO RESET', 320, y0 + 102, { size: 12, color: pal.accent, align: 'center', weight: 700, spacing: 1 });
+    text(ctx, touchMode() ? 'TAP RESET TO FLY AGAIN' : 'PRESS R TO RESET', 320, y0 + 102, { size: 12, color: pal.accent, align: 'center', weight: 700, spacing: 1 });
   }
 }
 
@@ -371,7 +400,7 @@ function drawPaused(pal, now) {
   if (blink(now / 1000, 1)) {
     text(ctx, 'PAUSED', 320, 120, { size: 22, color: pal.bright, align: 'center', weight: 700, spacing: 4 });
   }
-  text(ctx, 'P TO RESUME', 320, 146, { size: 10, color: pal.panelDim, align: 'center' });
+  text(ctx, touchMode() ? 'TAP RESUME TO CONTINUE' : 'P TO RESUME', 320, 146, { size: 10, color: pal.panelDim, align: 'center' });
 }
 
 // ---------------------------------------------------------------------------
@@ -388,11 +417,8 @@ function frame(now) {
   last = now;
   if (dt > 0.1) dt = 0.1;
 
+  if (state.mode === 'boot' && input.anyKeyPressed) dismissBoot();
   handleActions();
-
-  if (state.mode === 'boot') {
-    if (input.anyKeyPressed) dismissBoot();
-  }
 
   if (state.mode === 'fly' && !state.paused && !model.crashed) {
     acc += dt;
@@ -410,6 +436,17 @@ function frame(now) {
   const pal = paletteFor(state.skin, state.tod);
   const tel = model.telemetry();
   audio.update(tel, { paused: state.paused || state.mode === 'boot' });
+  touchUI.sync({
+    throttle: input.throttleTarget,
+    flaps: model.flaps,
+    parkingBrake: model.parkingBrake,
+    paused: state.paused,
+    map: state.map,
+    help: state.help,
+    muted: state.muted,
+    skin: state.skin,
+    tod: state.tod,
+  });
 
   renderer.draw(model, world, pal, now / 1000);
   drawPanel(ctx, tel, pal, now / 1000, windInfo(), { muted: state.muted });
