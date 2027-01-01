@@ -1,0 +1,78 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: #050505;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Consolas", "SFMono-Regular", "DejaVu Sans Mono", "Courier New", monospace;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.crt {
+  position: relative;
+  line-height: 0;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #1a1a1a,
+    0 0 0 6px #0c0c0c,
+    0 0 60px rgba(120, 255, 170, 0.05),
+    0 24px 80px rgba(0, 0, 0, 0.9);
+}
+
+#screen {
+  width: min(96vw, calc((100vh - 64px) * 1.6));
+  aspect-ratio: 640 / 400;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #000;
+  border-radius: 8px;
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 58%,
+    rgba(0, 0, 0, 0.28) 92%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.hint {
+  color: #4d564f;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-align: center;
+  max-width: 92vw;
+  user-select: none;
+}

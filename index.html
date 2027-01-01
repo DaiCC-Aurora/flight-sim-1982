@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flight Simulator 1.0 — 1982 Replica</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M2 11 L8 4 L14 11 M5 11 L8 7 L11 11' stroke='%233dff86' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="stage">
+    <div class="crt">
+      <canvas id="screen" width="640" height="400" aria-label="Flight Simulator 1982 replica"></canvas>
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+    </div>
+    <p class="hint">
+      ↑↓ 俯仰 · ←→ 坡度 · A/D 方向舵 · W/S 油门 · F 襟翼 · B 刹车 · 空格 停机刹车 ·
+      P 暂停 · R 重置 · M 地图 · H 帮助 · 1/2/3 皮肤 · N 昼夜 · X 声音
+    </p>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
